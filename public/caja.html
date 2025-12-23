@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Visor por Caja | BCP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="background"></div>
+    <main class="shell">
+      <header class="hero">
+        <div>
+          <h1 id="cajaTitle">Caja</h1>
+        </div>
+        <a class="link-btn" href="/visor/general">Ver panel general</a>
+      </header>
+
+      <section class="content">
+        <article class="panel">
+          <div class="qr-wrapper">
+            <div id="qrPlaceholder" class="qr-placeholder">
+              <span>Esperando QR…</span>
+            </div>
+            <img id="qrImage" alt="QR recibido" class="qr-image" hidden />
+          </div>
+          <p class="timestamp" id="timestamp"></p>
+        </article>
+
+        <article class="details-card panel">
+          <div class="detail-row">
+            <p class="label">Agencia</p>
+            <p id="agencia" class="value">—</p>
+          </div>
+          <div class="detail-row">
+            <p class="label">Caja</p>
+            <p id="caja" class="value">—</p>
+          </div>
+          <div class="detail-row">
+            <p class="label">Monto</p>
+            <p id="monto" class="value">—</p>
+          </div>
+          <div class="hint">
+            Los valores se actualizan automáticamente. Si algo parece incorrecto, vuelva a emitir el
+            QR desde la aplicación.
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" hidden>Conectando…</div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      const qrImage = document.getElementById('qrImage');
+      const qrPlaceholder = document.getElementById('qrPlaceholder');
+      const agenciaEl = document.getElementById('agencia');
+      const cajaEl = document.getElementById('caja');
+      const montoEl = document.getElementById('monto');
+      const timestampEl = document.getElementById('timestamp');
+      const toast = document.getElementById('toast');
+      const cajaTitle = document.getElementById('cajaTitle');
+
+      const pathSegments = window.location.pathname.split('/');
+      const cajaSlug = decodeURIComponent(pathSegments[pathSegments.length - 1] || '').trim();
+      const normalize = (value) => value?.trim().toLowerCase();
+      const cajaKey = normalize(cajaSlug);
+
+      if (!cajaSlug) {
+        qrPlaceholder.innerHTML = '<span>No se pudo determinar la caja.</span>';
+      }
+
+      const prettyCaja = cajaSlug ? cajaSlug.replace(/-/g, ' ').toUpperCase() : 'Caja';
+      cajaTitle.textContent = `Caja ${prettyCaja}`;
+
+      const formatTimestamp = (ts) =>
+        ts ? new Date(ts).toLocaleString('es-BO', { hour12: false }) : '';
+
+      const showToast = (message, type = 'info') => {
+        toast.textContent = message;
+        toast.dataset.type = type;
+        toast.hidden = false;
+        setTimeout(() => {
+          toast.hidden = true;
+        }, 3000);
+      };
+
+      const formatCurrency = (value) =>
+        typeof value === 'number' && !Number.isNaN(value)
+          ? value.toLocaleString('es-BO', { style: 'currency', currency: 'BOB' })
+          : value || '—';
+
+      const updateView = ({ qrDataUrl, agencia, caja, monto, receivedAt, cajaKey: payloadKey }) => {
+        if (payloadKey && cajaKey && payloadKey !== cajaKey) return;
+        qrImage.src = qrDataUrl;
+        qrImage.hidden = false;
+        qrPlaceholder.hidden = true;
+        agenciaEl.textContent = agencia || '—';
+        cajaEl.textContent = caja || '—';
+        montoEl.textContent = formatCurrency(monto);
+        timestampEl.textContent = receivedAt ? `Actualizado: ${formatTimestamp(receivedAt)}` : '';
+      };
+
+      const socket = io();
+
+      socket.on('connect', () => {
+        showToast('Conectado al servidor', 'success');
+        if (cajaSlug) {
+          socket.emit('joinCaja', cajaSlug);
+        }
+      });
+
+      socket.on('disconnect', () => showToast('Desconectado. Reintentando…', 'error'));
+
+      socket.on('qr:init', ({ latest }) => {
+        if (latest) updateView(latest);
+      });
+
+      socket.on('qr:update', updateView);
+
+      const loadInitial = () => {
+        if (!cajaSlug) return;
+        fetch(`/api/qr/latest?caja=${encodeURIComponent(cajaSlug)}`)
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => {
+            if (data?.data) {
+              updateView(data.data);
+            }
+          })
+          .catch(() => showToast('No se pudo obtener el último QR', 'error'));
+      };
+
+      loadInitial();
+    </script>
+  </body>
+</html>
