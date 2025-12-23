@@ -15,12 +15,6 @@
   <body>
     <div class="background"></div>
     <main class="shell">
-      <header class="hero">
-        <div>
-          <h1 id="cajaTitle">Caja</h1>
-        </div>
-      </header>
-
       <section class="content">
         <article class="panel">
           <div class="qr-wrapper">
@@ -33,6 +27,7 @@
         </article>
 
         <article class="details-card panel">
+          <h2 id="cajaTitle">Visor Por Caja</h2>
           <div class="detail-row">
             <p class="label">Agencia</p>
             <p id="agencia" class="value">—</p>
@@ -76,8 +71,8 @@
         qrPlaceholder.innerHTML = '<span>No se pudo determinar la caja.</span>';
       }
 
-      const prettyCaja = cajaSlug ? cajaSlug.replace(/-/g, ' ').toUpperCase() : 'Caja';
-      cajaTitle.textContent = `Caja ${prettyCaja}`;
+      // const prettyCaja = cajaSlug ? cajaSlug.replace(/-/g, ' ').toUpperCase() : 'Caja';
+      // cajaTitle.textContent = `Visor ${prettyCaja}`;
 
       const formatTimestamp = (ts) =>
         ts ? new Date(ts).toLocaleString('es-BO', { hour12: false }) : '';
