@@ -43,6 +43,7 @@
             Los valores se actualizan automáticamente. Si algo parece incorrecto, vuelva a emitir el
             QR desde la aplicación.
           </div>
+          <a id="verCajaLink" class="link-btn" href="#" hidden>Ir al visor de esta caja</a>
         </article>
       </section>
     </main>
@@ -56,6 +57,7 @@
       const agenciaEl = document.getElementById('agencia');
       const cajaEl = document.getElementById('caja');
       const montoEl = document.getElementById('monto');
+      const verCajaLink = document.getElementById('verCajaLink');
       const timestampEl = document.getElementById('timestamp');
       const toast = document.getElementById('toast');
 
@@ -87,6 +89,12 @@
         agenciaEl.textContent = agencia || '—';
         cajaEl.textContent = caja || '—';
         montoEl.textContent = formatCurrency(monto);
+        if (caja) {
+          verCajaLink.href = `/visor/caja/${encodeURIComponent(caja)}`;
+          verCajaLink.hidden = false;
+        } else {
+          verCajaLink.hidden = true;
+        }
         timestampEl.textContent = receivedAt ? `Actualizado: ${formatTimestamp(receivedAt)}` : '';
       };
 
