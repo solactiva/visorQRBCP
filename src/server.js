@@ -4,6 +4,7 @@ const http = require('http');
 const { randomUUID } = require('crypto');
 const { Server } = require('socket.io');
 const QRCode = require('qrcode');
+const cors = require('cors');
 
 const app = express();
 const server = http.createServer(app);
@@ -16,6 +17,13 @@ app.use(
     type: ['application/json', 'application/*+json'],
   }),
 );
+
+app.use(cors({
+  origin: ['http://localhost', 'http://localhost:3000', 'http://localhost:8080', 'http://192.168.1.102:3100'],
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true
+}));
 
 app.use(express.static(PUBLIC_DIR));
 
