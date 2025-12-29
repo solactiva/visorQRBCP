@@ -19,7 +19,37 @@ app.use(
 );
 
 app.use(cors({
-  origin: ['http://localhost', 'http://localhost:3000', 'http://localhost:8080', 'http://192.168.1.102:3100'],
+  origin: [
+    // Orígenes locales
+    'http://localhost',
+    'http://localhost:3000',
+    'http://localhost:8080',
+    'http://localhost:4200',
+    'http://localhost:5500',
+    'http://127.0.0.1',
+    'http://127.0.0.1:3000',
+    'http://127.0.0.1:8080',
+    'http://127.0.0.1:4200',
+    'http://127.0.0.1:5500',
+    
+    // Servidores específicos conocidos
+    'http://192.168.1.102:3100',
+    'http://192.168.1.102',
+    'http://192.168.2.108:3100',
+    'http://192.168.2.108',
+    
+    // Patrones para todas las redes privadas (cubrirá todas tus agencias)
+    /^http:\/\/10\.\d+\.\d+\.\d+(:\d+)?$/,      // 10.0.0.0/8 - Red clase A
+    /^http:\/\/172\.(1[6-9]|2[0-9]|3[0-1])\.\d+\.\d+(:\d+)?$/, // 172.16.0.0/12 - Red clase B
+    /^http:\/\/192\.168\.\d+\.\d+(:\d+)?$/,     // 192.168.0.0/16 - Red clase C (la más común)
+    /^http:\/\/169\.254\.\d+\.\d+(:\d+)?$/,     // APIPA (auto-configuración)
+    /^http:\/\/192\.0\.0\.\d+(:\d+)?$/,        // IANA-Net
+    /^http:\/\/198\.18\.\d+\.\d+(:\d+)?$/,     // Benchmarking
+    /^http:\/\/198\.51\.100\.\d+(:\d+)?$/,      // Documentación
+    /^http:\/\/203\.0\.113\.\d+(:\d+)?$/,       // Documentación
+    /^http:\/\/224\.\d+\.\d+\.\d+(:\d+)?$/,     // Multicast
+    /^http:\/\/240\.\d+\.\d+\.\d+(:\d+)?$/      // Reservado
+  ],
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true
