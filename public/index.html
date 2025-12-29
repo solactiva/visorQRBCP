@@ -82,6 +82,30 @@
         return value || '—';
       };
 
+      let wakeLock = null;
+
+      const requestWakeLock = async () => {
+        try {
+          if ('wakeLock' in navigator) {
+            wakeLock = await navigator.wakeLock.request('screen');
+            console.log('Screen Wake Lock activado');
+            
+            wakeLock.addEventListener('release', () => {
+              console.log('Screen Wake Lock liberado');
+            });
+          }
+        } catch (err) {
+          console.log('Wake Lock no disponible o denegado:', err);
+        }
+      };
+
+      const releaseWakeLock = async () => {
+        if (wakeLock) {
+          await wakeLock.release();
+          wakeLock = null;
+        }
+      };
+
       const updateView = ({ qrDataUrl, agencia, caja, monto, receivedAt }) => {
         console.log('Recibiendo QR', receivedAt, Date.now());
         qrImage.src = qrDataUrl;
@@ -107,6 +131,16 @@
         if (latest) updateView(latest);
       });
       socket.on('qr:feed', updateView);
+
+      // Activar Wake Lock al cargar la página
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && !wakeLock) {
+          requestWakeLock();
+        }
+      });
+
+      // Solicitar Wake Lock inicial
+      requestWakeLock();
 
       fetch('/api/qr/latest')
         .then((res) => (res.ok ? res.json() : null))

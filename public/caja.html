@@ -77,6 +77,30 @@
       const formatTimestamp = (ts) =>
         ts ? new Date(ts).toLocaleString('es-BO', { hour12: false }) : '';
 
+      let wakeLock = null;
+
+      const requestWakeLock = async () => {
+        try {
+          if ('wakeLock' in navigator) {
+            wakeLock = await navigator.wakeLock.request('screen');
+            console.log('Screen Wake Lock activado');
+            
+            wakeLock.addEventListener('release', () => {
+              console.log('Screen Wake Lock liberado');
+            });
+          }
+        } catch (err) {
+          console.log('Wake Lock no disponible o denegado:', err);
+        }
+      };
+
+      const releaseWakeLock = async () => {
+        if (wakeLock) {
+          await wakeLock.release();
+          wakeLock = null;
+        }
+      };
+
       const showToast = (message, type = 'info') => {
         toast.textContent = message;
         toast.dataset.type = type;
@@ -116,8 +140,17 @@
       socket.on('qr:init', ({ latest }) => {
         if (latest) updateView(latest);
       });
+      socket.on('qr:feed', updateView);
 
-      socket.on('qr:update', updateView);
+      // Activar Wake Lock al cargar la página
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && !wakeLock) {
+          requestWakeLock();
+        }
+      });
+
+      // Solicitar Wake Lock inicial
+      requestWakeLock();
 
       const loadInitial = () => {
         if (!cajaSlug) return;
