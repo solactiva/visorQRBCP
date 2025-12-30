@@ -131,6 +131,19 @@
         if (latest) updateView(latest);
       });
       socket.on('qr:feed', updateView);
+      socket.on('qr:cleared', ({ caja, agencia }) => {
+        console.log('Evento qr:cleared recibido', { caja, agencia });
+        // Limpiar vista general
+        qrImage.src = '';
+        qrImage.hidden = true;
+        qrPlaceholder.hidden = false;
+        agenciaEl.textContent = '—';
+        cajaEl.textContent = '—';
+        montoEl.textContent = '—';
+        verCajaLink.hidden = true;
+        timestampEl.textContent = '';
+        showToast(`QR de ${caja === 'general' ? 'general' : `caja ${caja}`} marcado como usado`, 'info');
+      });
 
       // Activar Wake Lock al cargar la página
       document.addEventListener('visibilitychange', () => {

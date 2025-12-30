@@ -141,6 +141,18 @@
         if (latest) updateView(latest);
       });
       socket.on('qr:feed', updateView);
+      socket.on('qr:cleared', ({ caja, agencia }) => {
+        console.log('Evento qr:cleared recibido en caja', { caja, agencia });
+        // Limpiar vista de caja
+        qrImage.src = '';
+        qrImage.hidden = true;
+        qrPlaceholder.hidden = false;
+        agenciaEl.textContent = '—';
+        cajaEl.textContent = '—';
+        montoEl.textContent = '—';
+        timestampEl.textContent = '';
+        showToast('QR marcado como usado', 'info');
+      });
 
       // Activar Wake Lock al cargar la página
       document.addEventListener('visibilitychange', () => {

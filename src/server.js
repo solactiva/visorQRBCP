@@ -192,6 +192,83 @@ app.get('/api/qr/latest', (req, res) => {
 
 app.get('/api/qr/feed', (req, res) => res.json({ ok: true, data: feed }));
 
+app.post('/api/qr/clear', (req, res) => {
+  const { caja, agencia } = req.body || {};
+  
+  if (caja && typeof caja === 'string') {
+    // Limpiar QR específico de una caja
+    const cajaKey = normalizeCaja(caja);
+    if (latestByCaja[cajaKey]) {
+      const clearedData = latestByCaja[cajaKey];
+      delete latestByCaja[cajaKey];
+      
+      // Si el QR eliminado es el mismo que el general, limpiar también el general
+      if (latestPayload && 
+          latestPayload.agencia === clearedData.agencia && 
+          latestPayload.caja === clearedData.caja) {
+        latestPayload = null;
+        // Notificar a todos los clientes del visor general
+        io.emit('qr:cleared', { caja: 'general', agencia: clearedData.agencia });
+      }
+      
+      // Notificar a clientes conectados a esa caja
+      io.to(cajaKey).emit('qr:cleared', { caja: cajaKey, agencia: clearedData.agencia });
+      
+      return res.json({ 
+        ok: true, 
+        message: `QR de la caja ${caja} marcado como usado y eliminado.` 
+      });
+    } else {
+      return res.status(404).json({ 
+        ok: false, 
+        message: `No hay QR activo para la caja ${caja}.` 
+      });
+    }
+  } else if (agencia && typeof agencia === 'string') {
+    // Limpiar todos los QR de una agencia
+    let clearedCount = 0;
+    const clearedCajas = [];
+    
+    Object.keys(latestByCaja).forEach(cajaKey => {
+      if (latestByCaja[cajaKey].agencia === agencia) {
+        delete latestByCaja[cajaKey];
+        clearedCount++;
+        clearedCajas.push(cajaKey);
+        
+        // Notificar a clientes conectados a esa caja
+        io.to(cajaKey).emit('qr:cleared', { caja: cajaKey, agencia });
+      }
+    });
+    
+    // También limpiar el payload general si es de la misma agencia
+    if (latestPayload && latestPayload.agencia === agencia) {
+      latestPayload = null;
+      io.emit('qr:cleared', { caja: 'general', agencia });
+      clearedCount++;
+    }
+    
+    return res.json({ 
+      ok: true, 
+      message: `Se eliminaron ${clearedCount} QR de la agencia ${agencia}.`,
+      clearedCajas 
+    });
+  } else {
+    // Limpiar todos los QR
+    latestPayload = null;
+    const clearedCajas = Object.keys(latestByCaja);
+    latestByCaja = {};
+    
+    // Notificar a todos los clientes
+    io.emit('qr:cleared', { caja: 'all', agencia: 'all' });
+    
+    return res.json({ 
+      ok: true, 
+      message: 'Todos los QR han sido marcados como usados y eliminados.',
+      clearedCajas 
+    });
+  }
+});
+
 io.on('connection', (socket) => {
   socket.emit('qr:init', { latest: latestPayload, feed });
 
