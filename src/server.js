@@ -205,7 +205,7 @@ app.post('/api/qr/clear', (req, res) => {
       // Si el QR eliminado es el mismo que el general, limpiar también el general
       if (latestPayload && 
           latestPayload.agencia === clearedData.agencia && 
-          latestPayload.caja === clearedData.caja) {
+          latestPayload.cajaKey === clearedData.cajaKey) {
         latestPayload = null;
         // Notificar a todos los clientes del visor general
         io.emit('qr:cleared', { caja: 'general', agencia: clearedData.agencia });
