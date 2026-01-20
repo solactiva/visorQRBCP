@@ -52,8 +52,10 @@
     <div id="toast" class="toast" hidden>Conectando…</div>
 
     <script src="/socket.io/socket.io.js"></script>
+    <script src="/audio.js"></script>
     <script>
-      const successSound = new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3'); 
+      //const successSound = new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3'); 
+      const successSound = new Audio(window.SUCCESS_AUDIO_BASE64);
       successSound.volume = 0.5; // Ajustar volumen para que no sea intrusivo
       const qrImage = document.getElementById('qrImage');
       const qrPlaceholder = document.getElementById('qrPlaceholder');
@@ -91,7 +93,7 @@
           if ('wakeLock' in navigator) {
             wakeLock = await navigator.wakeLock.request('screen');
             console.log('Screen Wake Lock activado');
-            
+
             wakeLock.addEventListener('release', () => {
               console.log('Screen Wake Lock liberado');
             });
