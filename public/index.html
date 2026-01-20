@@ -53,6 +53,8 @@
 
     <script src="/socket.io/socket.io.js"></script>
     <script>
+      const successSound = new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3'); 
+      successSound.volume = 0.5; // Ajustar volumen para que no sea intrusivo
       const qrImage = document.getElementById('qrImage');
       const qrPlaceholder = document.getElementById('qrPlaceholder');
       const agenciaEl = document.getElementById('agencia');
@@ -133,16 +135,23 @@
       socket.on('qr:feed', updateView);
       socket.on('qr:cleared', ({ caja, agencia }) => {
         console.log('Evento qr:cleared recibido', { caja, agencia });
+        successSound.play().catch(err => console.log("El navegador bloqueó el audio inicial:", err));
         // Limpiar vista general
         qrImage.src = '';
         qrImage.hidden = true;
         qrPlaceholder.hidden = false;
+        qrPlaceholder.innerHTML = '<span "verified-text">✅ QR Verificado</span>';
         agenciaEl.textContent = '—';
         cajaEl.textContent = '—';
         montoEl.textContent = '—';
         verCajaLink.hidden = true;
         timestampEl.textContent = '';
         showToast(`QR de ${caja === 'general' ? 'general' : `caja ${caja}`} marcado como usado`, 'info');
+        setTimeout(()=>{
+          if (qrImage.hidden){
+            qrPlaceholder.innerHTML = '<span>Esperando QR...</span>';
+          }
+        }, 10000);
       });
 
       // Activar Wake Lock al cargar la página

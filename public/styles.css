@@ -101,6 +101,10 @@ h2 {
   background: var(--surface-alt);
 }
 
+.qr-placeholder span {
+  transition: all 0.3s ease;
+}
+
 .qr-image {
   grid-area: 1 / 1 / 2 / 2;
   width: 100%;
@@ -111,6 +115,13 @@ h2 {
   padding: 0.75rem;
   border: 1px solid var(--border);
   animation: fadeIn 0.35s ease;
+}
+
+.verified-status {
+  color: #28a745;
+  font-size: 1.5rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }
 
 .qr-placeholder[hidden],
