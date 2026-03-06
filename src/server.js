@@ -37,6 +37,8 @@ app.use(cors({
     'http://192.168.1.102',
     'http://192.168.2.108:3100',
     'http://192.168.2.108',
+    'http://192.168.1.108',
+    'https://192.168.1.108',
     
     // Patrones para todas las redes privadas (cubrirá todas tus agencias)
     /^http:\/\/10\.\d+\.\d+\.\d+(:\d+)?$/,      // 10.0.0.0/8 - Red clase A
@@ -52,7 +54,8 @@ app.use(cors({
   ],
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
-  credentials: true
+  credentials: true,
+  optionsSuccessStatus: 200 
 }));
 
 app.use(express.static(PUBLIC_DIR));
